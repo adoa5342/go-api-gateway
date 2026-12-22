@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gateway • Overview</title>
+<link rel="stylesheet" href="/dashboard/style.css">
+<script defer src="/dashboard/chart.js"></script>
+<script defer src="/dashboard/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+ <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M2 9 15 2 28 9 15 16Z M2 15 15 22 28 15 M2 21 15 28 28 21"/></svg>Gateway <span>/</span><small>Local</small></div>
+ <div id="connection" role="status">Connecting…</div>
+</div></header>
+<main class="wrap">
+ <div class="bar intro"><div><h1>Overview</h1><p id="subtitle">Waiting for gateway data</p></div>
+ <button id="send" disabled><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m4 2 9 6-9 6Z"/></svg><span>Send 100 requests</span></button></div>
+ <p id="result" role="status"></p>
+ <section class="cards">
+ <article><small>Request rate</small><strong id="rate">—</strong><span>requests / second</span></article>
+ <article><small>Average latency</small><strong id="latency">—</strong><span>milliseconds</span></article>
+ <article><small>Cache hit ratio</small><strong id="ratio">—</strong><span id="lookup">No cache lookups</span></article>
+ <article><small>Healthy upstreams</small><strong id="healthy">—</strong><span>checked every 5s</span></article>
+ </section>
+ <section class="charts">
+ <article><div class="bar"><h2>Traffic</h2><span>Last 60 seconds</span></div>
+ <p class="legend"><i></i>Requests per second</p>
+ <div class="plot"><canvas id="traffic" aria-label="Requests per second for the last minute"></canvas></div></article>
+ <article><h2>HTTP responses</h2>
+ <div class="responses"><div class="ring"><canvas id="codes" aria-label="Response status distribution"></canvas><div><b id="total">—</b><span>Total</span></div></div>
+ <div id="key"></div></div></article>
+ </section>
+ <article class="nodes"><div class="bar"><h2>Upstream servers</h2><span>Round robin</span></div>
+ <table><thead><tr><th>Host</th><th>Health</th><th>Circuit breaker</th></tr></thead><tbody id="nodes"></tbody></table></article>
+ <footer>Totals and averages since gateway startup. The demo sends 100 GET requests over roughly 10 seconds.</footer>
+</main></body></html>

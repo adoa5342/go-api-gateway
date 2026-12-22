@@ -1,0 +1,64 @@
+x-node: &node
+  build: { context: ., target: mock }
+  read_only: true
+  restart: unless-stopped
+  healthcheck:
+    test:
+      ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/health"]
+    interval: 5s
+    timeout: 2s
+    retries: 3
+    start_period: 3s
+x-env: &env
+  PORT: "8081"
+  LATENCY_MS: "${LATENCY_MS:-10}"
+  ERROR_RATE: "${ERROR_RATE:-0}"
+services:
+  gateway:
+    build: { context: ., target: gateway }
+    cpus: 2.0
+    mem_limit: 256m
+    environment:
+      GOMEMLIMIT: 180MiB
+      GOMAXPROCS: "2"
+    ports: ["127.0.0.1:8082:8080"]
+    volumes: ["./config.yaml:/app/config.yaml:ro"]
+    read_only: true
+    restart: unless-stopped
+    stop_grace_period: 20s
+    depends_on:
+      redis: { condition: service_started }
+      upstream1: { condition: service_healthy }
+      upstream2: { condition: service_healthy }
+      upstream3: { condition: service_healthy }
+    healthcheck:
+      test:
+        ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 2s
+      retries: 3
+  redis:
+    image: redis:7-alpine
+    command:
+      [
+        "redis-server",
+        "--save",
+        "",
+        "--appendonly",
+        "no",
+        "--maxmemory",
+        "128mb",
+        "--maxmemory-policy",
+        "allkeys-lru",
+      ]
+    mem_limit: 192m
+    restart: unless-stopped
+  upstream1:
+    <<: *node
+    environment: { <<: *env, INSTANCE_ID: one }
+  upstream2:
+    <<: *node
+    environment: { <<: *env, INSTANCE_ID: two }
+  upstream3:
+    <<: *node
+    environment: { <<: *env, INSTANCE_ID: three }

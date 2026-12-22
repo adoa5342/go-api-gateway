@@ -1,0 +1,12 @@
+listen: ":8080"
+redis: redis:6379
+upstreams:
+  - http://upstream1:8081
+  - http://upstream2:8081
+  - http://upstream3:8081
+failures: 5
+cooldown: 10s
+routes:
+  - {path: /api/v1/users, rate: 50000, burst: 50000, ttl: 60s}
+  - {path: /baseline, rate: 50000, burst: 50000, ttl: 0s}
+  - {path: /limited, rate: 10, burst: 20, ttl: 0s}

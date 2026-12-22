@@ -1,0 +1,24 @@
+name: Gateway checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+      - run: go build ./...
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: docker compose config --quiet
+      - run: docker compose up --build --wait --wait-timeout 90
+      - run: bash scripts/smoke.sh
+      - if: failure()
+        run: docker compose logs --tail=50
+      - if: always()
+        run: docker compose down

@@ -1,0 +1,11 @@
+.DS_Store
+.env
+.env.*
+.vscode/
+.idea/
+bin/
+dist/
+*.log
+*.test
+coverage.out
+coverage.html
